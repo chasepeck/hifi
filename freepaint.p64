@@ -5,7 +5,7 @@ version 2
 :: map/
 :: sfx/
 :: graphics.lua
---[[pod_format="raw",created="2026-11-20 03:54:28",modified="2026-11-25 18:17:43",revision=227]]
+--[[pod_format="raw",created="2026-11-20 03:54:28",modified="2026-11-25 18:36:00",revision=229]]
 function save_canvas(x1, y1, x2, y2)
 	local width = x2-x1+1
 	local height = y2-y1+1
@@ -65,10 +65,9 @@ function checkerboard_begin()
 		0b11001100
 	)
 	poke(0x550b,0x3f)
-	palt()
 end
 :: gui.lua
---[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-25 18:15:28",revision=264]]
+--[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-25 18:28:52",revision=285]]
 function init_gui()
 	local _gui = create_gui()
 	
@@ -85,6 +84,46 @@ function init_gui()
 		end
 	}
 	
+	-- FG/BG
+	sb:attach{
+		x = 5,
+		y = 9,
+		width = 11,
+		height = 9,
+		cursor = "pointer",
+		draw = function(self, msg)
+			if bg_select then
+				rectfill(0,0,self.width,self.height,0)
+				print("FG",1,1,7)
+			else
+				rectfill(0,0,self.width,self.height,7)
+				print("FG",1,1,21)
+			end
+		end,
+		click = function(self, msg)
+			bg_select = false
+		end
+	}
+	sb:attach{
+		x = 17,
+		y = 9,
+		width = 11,
+		height = 9,
+		cursor = "pointer",
+		draw = function(self, msg)
+			if not bg_select then
+				rectfill(0,0,self.width,self.height,0)
+				print("BG",1,1,7)
+			else
+				rectfill(0,0,self.width,self.height,7)
+				print("BG",1,1,21)
+			end
+		end,
+		click = function(self, msg)
+			bg_select = true
+		end
+	}
+	
 	-- Colors
 	local COLOR_SIZE = 10
 	for i=0,15 do
@@ -97,10 +136,14 @@ function init_gui()
 			i = i,
 			draw = function(self, msg)
 				rectfill(0, 0, self.width, self.height, i)
-				if(selected_color == i) rect(0, 0, self.width-1, self.height-1, 26)
+				if (not bg_select and selected_color == i)
+					or (bg_select and background_color == i) then 
+					rect(0, 0, self.width-1, self.height-1, 26)
+				end
 			end,
 			click = function(self, msg)
-				selected_color = i
+				if(bg_select) then background_color = i
+				else selected_color = i end
 			end
 		}
 	end
@@ -436,7 +479,7 @@ function gui_popup_enter_text(_gui, title, action)
 	}
 end
 :: main.lua
---[[pod_format="raw",created="2026-11-20 03:28:54",modified="2026-11-25 18:18:26",revision=299]]
+--[[pod_format="raw",created="2026-11-20 03:28:54",modified="2026-11-25 18:36:11",revision=301]]
 include "graphics.lua"
 include "objects.lua"
 include "gui.lua"
@@ -484,6 +527,7 @@ function _init()
 	-- GUI state
 	gui, sidebar, context = init_gui()
 	popup = false
+	bg_select = false
 end
 
 function _update()
@@ -546,6 +590,8 @@ end
 function _draw()
 	cls(background_color)
 	color(selected_color)
+	palt(0, false)
+	palt(33, true)
 	
 	-- Objects
 	for i in all(raw_canvas) do
@@ -660,45 +706,46 @@ function new_page(label)
 	load_page(#pages)
 end
 :: .info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-25 18:19:48",runtime=27,workspaces={{location="main.lua#85",workspace_index=1},{location="graphics.lua#43",workspace_index=1},{location="objects.lua#20",workspace_index=1},{location="gui.lua#361",workspace_index=1},{location="pages.lua#10",workspace_index=1},{location="gfx/0.gfx#15",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-25 18:37:15",runtime=27,workspaces={{location="main.lua#111",workspace_index=1},{location="graphics.lua#59",workspace_index=1},{location="objects.lua#20",workspace_index=1},{location="gui.lua#76",workspace_index=1},{location="pages.lua#10",workspace_index=1},{location="gfx/0.gfx#2",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
 :: gfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-25 18:19:48"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-25 18:37:15"]]
 :: gfx/0.gfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
-MS0yMyAyMDo1MDowOSIscmV2aXNpb249MjddXWx6NABKBQAAFjkAAPMhe1swXT17Ym1wPXB4dQBD
-IBAQBPBWBxAHwBfQF8AHEAfwVixmbGFncz0wLHBhbl94CADHeT0wLHpvb209OH0sPgD0ASAQBPAX
-Dw-5AgYFBi8eUB8KACRALwoAUjA-D-8ZCwAlIE8LADQQBU8hACUAFQsAHyUVAAEHKwAHQQAHVwAu
-QC_AABVglAAPzgAd8AgwPx5nBg8WBg4fD_A-HlYHBg4GDi8P0BYAkw4GDj8PwC8edwoAUT8eBj0G
-IQBhTw8wPDCdCwAi7BAIAFLMHx8cPT8AQcwQGz0_AFJMOzwbEAsAcTwLMDswXTYgAFMsC8BdRwkA
-Ah4AMxwL0DwALxvgwQAd-wIT-g0QHv8XCw4ADg0O-QseHQUAFRH_MACvDgAe-QsOEP4NIHkAHfoB
-ORdWBw8RNw4HZmAWF1YHDgoAL0AXCwABRxAGDgYOABcmDADLJRcWF2YHDhcOB3ZACwD-CRceF3ZA
-Nhd2N4ZgFhf2BWAVF-YFgBb1BbIAHfALQRgWBfAIOCYABfAEOAYIBTYABfACKAYIJgUTAPAHAhgW
-CDYFFgXwAg8YGHYVBvACDhgFpgYAAAUAIQgODAD-BwAFhhXwBQVWFfAHBTYV8AoFBhXwDBW1AR74
-ABH3DhAHoPcCEAcANwA3AAkA8gxXAGcgBxAHAAcAByAXEFcAdwAXABcABwAXACcOAG4QFwAnACca
-AA0oABUHDgAi9wcFAJ9HIPcGEPcO8BGwACIxUPcHpwABBwBlJzD3BRAHcgACsAAhBxACAAQWAAEI
-AAECAAAUADEQB1AqABQgKAAA8QAWByQAAQwAbBcQRzAHEBQAE4dEAAQCAEAXEAcQ8ABh9wIQZwAn
-NgE-UPcC2gAnAJMAESCFASaHAAcAEsfMACFgBxEAAYoAIwAXkgABEgACIAAUIBAAAxwAAyIAP9cA
-BzAAATEQBzDAAAlqAAWBAA-CACUG3gED7QEQV2oAESAuASIQBzICBo4BAwIAaRcQB6AHAAIAIRAH
-FAA3JwAHJgAEPgAKFgAwVwBXEgAC-gAMgQAPyAAlkTcA9wkQJyD3CHUAFPcKAgFqAAVMAQcUAAMU
-AkAnECcgCQICwgAzNxA3MAAENgAIIgAaF0YAKSAHFAABdQABgQABiwAPyAAlBcsAgxD3CRAXcCcA
-ZgAgEBf8AhGQfAADvAABAgAGigEGFgBkEBcgRxAHOgAEAgA-ECcQFgABZjcAJyAXIGQAcVcw9wQQ
-NzDvAw-GACnQdwD3BRB3EPcEECdwJ6YCAV4AIxeQVgElAAfAAAEYACQABxAAaBBHICcQFyIASxBH
-EDc2AFMXICcARzoEAFgAICcwRgIAWgQPtgAlU-8aDhDeAgAxvlC_BAAT3gIAkP4OEA4AHgAOIAYA
-gR4QDiAOIA4QAgBCAA4ALhQAEwAMAAAKAHEQDhAeAA4QKgASABAAAUAAIAAuFgABCgACAgAUHlgA
-EzAWAAFYAB-_wAAhMvgOEAMAMbhQuAQABREA8AgIIBggCABIEAggCCAIEAgQCAAYAAgAKBIAIQAI
-CgASGBQAIhAYJgAAFgAIKAABCAACAgASGE4AARwAARYAAVIAH-gnAiRAB0D3CBIGEhAZBnIABwD3
-BhAHMwRBMAcgFzcCUQcAJ0AX8QUSJ7kCJBAHlQQpEAcWABA3iwMCDgAHFgA-B0AHFgAAASwAUDAH
-ICcAPwICUgBh9wQQBwBnBwA-gPcERwIeACELH-AxAP----------------------------------
---------------------------VQbT04fX0=
+MS0yNSAxODozNjoyMCIscmV2aXNpb249MzBdXWx6NACKBQAAAToAAPMhe1swXT17Ym1wPXB4dQBD
+IBAQBPBWBxAHwBfQF8AHEAfwVixmbGFncz0wLHBhbl94CADHeT0wLHpvb209OH0sPgD0AyAQBP8h
+Fw8P_QIGBQYvHl8hHwsANE8hLwsAYj8hPw--GQwANS8hTwwARB8hBU8kADUPIRUMAB8lFgACCC4A
+CEYACF4AB3UAB4sAJW8hoQAP3AAe8AowPx5nBg8WBg4fD_8hPx5WBwYOBg4vD98hGACkDgYOPw-P
+IS8edwsAUT8eBj0GJAAgTw_ZADE-IZ0OADPvDx8KAHLPDx8fHw89SQBhzB8hHx89SQBiTDs8Gx8h
+DABxPAs6OzpdNiMAUywLyl1HCQACHgAzHAvaPwAvG_rQAB7wBRP-Dg0fIR8O-xcLDw4PIQ8ODxcP
+DQA-Hw4fCQA2JP8OVgAAYwADbAB-HyH-Dg0vIbEAHvACORdWBw8RNw4HZm8hFhdWBw4LABVtCgAv
+TRcLAAFHHQYOBg4AFyYMAMslFxYXZgcOFw4Hdk0LAP8JFx4Xdk02F3Y3hm0WF-YFbRUX9gWNFvUF
+tAAe8AtBGBYF-gg4Jg4F-gQ4BggFNg4F-gIoBggmBRMA8AcCGBYINgUWBf4CDxgYdhUG-gINGAWm
+BgAABQAhCA0MAP8IDgWGFf4FBVYV-gcFNhX_CgUGFf4MFe6LAB6QEfcOHgeu9wIe-wAoNw4JAPAE
+Vw5nLgceBw4HDgcuFx5XDncOFwwBQg4XDicOAG4eFw4nDicaAA0oABUHDgAi9wcFAJ9HLvcGHvcO
+-hGxACMxXvcHqAABBwBlJz73BR4HcwACsQAhBx4CAAQWAAEIAAECAAAUADEeB14qABQuKAAA8gAW
+ByQAAQwAbBceRz4HHhQAE4dEAAQCAEAXHgce8QBh9wIeZw4nNwE-XvcC2wAoAJQAES6HASaHDgcA
+EsfNACFuBxEAAYsAIw4XkwABEgACIAAULhAAAxwAAyIAP9cOBzAAATEeBz7BAAlqAAWBAA-DACYG
+4QED8AEQV2sAES4wASIeBzUCBpABAwIAaRceB64HDgIAIR4HFAA3Jw4HJgAEPgAKFgAwVw5XEgAC
+-wAMgQAPyQAmkTcO9wkeJy73CHYAFPcNAgFrAAVOAQcUAAMXAkAnHicuDAICwwAzNx43MAAENgAI
+IgAaF0YAKS4HFAABdQABgQABiwAPyQAmBcwAgx73CR4XficOZwAgHhcAAxGefQADvQABAgAGjAEG
+FgBkHhcuRx4HOgAEAgA-HiceFgABZjcOJy4XLmQAcVc_9wQeNz70Aw-HACrQdw73BR53HvcEHid_
+J6oCAV8AIxeeWAElDgfBAAEYACQOBxAAaB5HLiceFyIASx5HHjc2AFMXLicORz8EAFgAICc_SQIA
+XwQPtwAmev8aDh8h3xoEAFe-Gl8hvwgAG98EAAE1ALUPGg8hHxoPIQ8aLwwAMx8aHxAAAAQAFx8E
+ABEPBAAZLygAGw8YAAQUAAI0ABMfDAAGVAAZDyAAAAwAFx9AAAQ0AAQUAAgEAARcAAIcAABMADU-
+IR8QAAQUAAAkAAHdAC--IUoBIDL4Dh4DADG4XrgEAAURAPAICC4YLggOSB4ILgguCB4IHggOGA4I
+DigSACEOCAoAEhgUACIeGCYAABYACCgAAQgAAgIAEhhOAAEcAAEWAAFSAB-4swIlQAdO9wijBhIe
+qgZyDgcO9wYeB8IEQT4HLhfDAlEHDidOF4IGEidGAyQeByQFKR4HFgAQNxkEAg4ABxYAPwdOBxYA
+AAEsAFA_By4nDssCAlIAYfcEHgcOZwcAP473BNMCHgAMDB-wMQD-------------------------
+-----------------------------------1UG09OH19
 :: map/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-25 18:19:48"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-25 18:37:15"]]
 :: map/0.map
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yMCAwMzoxODo0MiIscmV2aXNpb249Ml1dbHo0AEwAAABQAAAA8Rx7e2JtcD1weHUATIAgIAD-
 AAD---8DLGhpZGRlbj1mYWxzZSxwYW5feD0wCADSeT0wLHRpbGVfaD0xNgoAEHcKAIB6b29tPTF9
 fQ==
 :: sfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-25 18:19:48"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-25 18:37:15"]]
 :: sfx/0.sfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTA3LTMxIDA4OjMwOjI4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yMCAyMzowMTowMyIscmV2aXNpb249MV1dbHo0ALYAAAAICgAA-zBweHUAAygAAAQABA9AEAIO
