@@ -67,7 +67,7 @@ function checkerboard_begin()
 	poke(0x550b,0x3f)
 end
 :: gui.lua
---[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-30 02:18:43",revision=402]]
+--[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-30 02:31:18",revision=405]]
 function init_gui()
 	local _gui = create_gui()
 	
@@ -182,9 +182,9 @@ function init_gui()
 		"BRUSH: Draw with a thick line.",
 		"ERASER: Erase with the background color.",
 		"SPRAY: Draw with an animated line.",
-		"BUCKET: Fill the selected area.",
+		"BUCKET: Fill the selected area. (Not implemented)",
 		"TEXT: Add your own text.",
-		"SHAPE: Create a number of shapes.",
+		"SHAPE: Create a number of shapes. (Not implemented)",
 		"SELECT: Highlight an area of the screen to move or link.",
 		"MOVE: Move the selected area around the page.",
 		"LINK: Link the selected area to a URL, other page, or custom script."
@@ -548,9 +548,9 @@ function gui_projects(_gui)
 		end
 	}
 	_yay:attach_button{
-		x = 240-35,
+		x = 240-40,
 		y = 150,
-		width = 70,
+		width = 80,
 		label = "New Project",
 		tap = function(self)
 			_yay:detach()
@@ -558,15 +558,15 @@ function gui_projects(_gui)
 	}
 	if #projects > 0 then
 		_yay:attach_button{
-			x = 240-35,
+			x = 240-40,
 			y = 170,
-			width = 70,
+			width = 80,
 			label = "Open Project",
 			tap = function(self)
 				local ps = _gui:attach_pulldown{
 					x = self.x,
 					y = self.y,
-					width = 70,
+					width = 80,
 				}
 				for i=1,#projects do
 					ps:attach_pulldown_item{
@@ -575,6 +575,25 @@ function gui_projects(_gui)
 							load_project(i)
 							_yay:detach()
 						end
+					}
+				end
+			end
+		}
+		_yay:attach_button{
+			x = 240-40,
+			y = 190,
+			width = 80,
+			label = "Export Project",
+			tap = function(self)
+				local ps = _gui:attach_pulldown{
+					x = self.x,
+					y = self.y,
+					width = 80,
+				}
+				for i=1,#projects do
+					ps:attach_pulldown_item{
+						label = projects[i].name,
+						action = function() end
 					}
 				end
 			end
@@ -834,9 +853,9 @@ function load_project(i)
 	load_page(1)
 end
 :: .info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:21:55",runtime=27,workspaces={{location="main.lua#9",workspace_index=1},{location="graphics.lua#59",workspace_index=1},{location="objects.lua#38",workspace_index=1},{location="gui.lua#507",workspace_index=1},{location="pages.lua#29",workspace_index=1},{location="gfx/0.gfx#16",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:31:18",runtime=27,workspaces={{location="main.lua#9",workspace_index=1},{location="graphics.lua#59",workspace_index=1},{location="objects.lua#38",workspace_index=1},{location="gui.lua#117",workspace_index=1},{location="pages.lua#29",workspace_index=1},{location="gfx/0.gfx#16",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
 :: gfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:21:55"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:31:18"]]
 :: gfx/0.gfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 MS0zMCAwMjowNToxNSIscmV2aXNpb249MzFdXWx6NADOBQAAVjoAAPMhe1swXT17Ym1wPXB4dQBD
@@ -867,14 +886,14 @@ AAEsAFA_By4nDssCAlIAYfcEHgcOZwcAP473BNMCHvACEBAE_AHQGAC4ABgACBBYEAgIADAgOCAI
 APUCGCAYIBgAGAAoUCgAGAA4MDgGAAISAAQgAAQwAARAAG_4ABjQ_AGGABwv8PAxAP----------
 -------------------------------------------------8RQbT04fX0=
 :: map/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:21:55"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:31:18"]]
 :: map/0.map
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yMCAwMzoxODo0MiIscmV2aXNpb249Ml1dbHo0AEwAAABQAAAA8Rx7e2JtcD1weHUATIAgIAD-
 AAD---8DLGhpZGRlbj1mYWxzZSxwYW5feD0wCADSeT0wLHRpbGVfaD0xNgoAEHcKAIB6b29tPTF9
 fQ==
 :: sfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:21:55"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:31:18"]]
 :: sfx/0.sfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTA3LTMxIDA4OjMwOjI4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yMCAyMzowMTowMyIscmV2aXNpb249MV1dbHo0ALYAAAAICgAA-zBweHUAAygAAAQABA9AEAIO
