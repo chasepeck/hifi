@@ -67,7 +67,7 @@ function checkerboard_begin()
 	poke(0x550b,0x3f)
 end
 :: gui.lua
---[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-29 23:53:28",revision=294]]
+--[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-30 00:04:19",revision=296]]
 function init_gui()
 	local _gui = create_gui()
 	
@@ -421,7 +421,7 @@ function gui_popup(_gui, title)
 		height = _gui.height,
 		draw = function(self, msg)
 			checkerboard_begin()
-			rectfill(0, 0, self.width, self.height, 6)
+			rectfill(0, 0, self.width, self.height, 0x2106)
 			fillp()
 		end
 	}
@@ -506,7 +506,7 @@ function gui_popup_enter_text(_gui, title, action)
 	}
 end
 :: main.lua
---[[pod_format="raw",created="2026-11-20 03:28:54",modified="2026-11-29 23:54:18",revision=305]]
+--[[pod_format="raw",created="2026-11-20 03:28:54",modified="2026-11-30 00:04:36",revision=307]]
 include "graphics.lua"
 include "objects.lua"
 include "gui.lua"
@@ -630,14 +630,14 @@ function _draw()
 	if tool == tools.SELECT then
 		if click_down() then
 			checkerboard_begin()
-			rect(mouse_path[1].x-1, mouse_path[1].y-1, mouse_x+1, mouse_y+1, 6)
+			rect(mouse_path[1].x-1, mouse_path[1].y-1, mouse_x+1, mouse_y+1, 0x2106)
 			fillp()
 		end
 	end
 	if tool >= tools.SELECT then
 		if sel != nil and not click_down() then
 			checkerboard_begin()
-			rect(sel.x1-1, sel.y1-1, sel.x2+1, sel.y2+1, 6)
+			rect(sel.x1-1, sel.y1-1, sel.x2+1, sel.y2+1, 0x2106)
 			fillp()
 		end
 	end
@@ -669,7 +669,7 @@ function reset_input_state()
 	prev_mb = 0
 end
 :: objects.lua
---[[pod_format="raw",created="2026-11-20 04:10:46",modified="2026-11-24 20:26:40",revision=78]]
+--[[pod_format="raw",created="2026-11-20 04:10:46",modified="2026-11-30 00:05:02",revision=80]]
 function new_object(x, y, width, height, canvas)
 	local obj = {
 		x = x,
@@ -704,7 +704,7 @@ function draw_all_objects()
 		if mouse_x >= o.x and mouse_x <= o.x+o.width
 			and mouse_y >= o.y and mouse_y <= o.y+o.height then
 			checkerboard_begin()
-			rect(o.x, o.y, o.x+o.width-1, o.y+o.height, 6)
+			rect(o.x, o.y, o.x+o.width-1, o.y+o.height, 0x2106)
 			fillp()
 		end
 	end
@@ -739,9 +739,9 @@ function new_page(label)
 	load_page(#pages)
 end
 :: .info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-29 23:55:23",runtime=27,workspaces={{location="main.lua#102",workspace_index=1},{location="graphics.lua#59",workspace_index=1},{location="objects.lua#20",workspace_index=1},{location="gui.lua#147",workspace_index=1},{location="pages.lua#10",workspace_index=1},{location="gfx/0.gfx#2",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 00:05:02",runtime=27,workspaces={{location="main.lua#131",workspace_index=1},{location="graphics.lua#59",workspace_index=1},{location="objects.lua#35",workspace_index=1},{location="gui.lua#344",workspace_index=1},{location="pages.lua#10",workspace_index=1},{location="gfx/0.gfx#2",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
 :: gfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-29 23:55:23"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 00:05:02"]]
 :: gfx/0.gfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yNSAxODozNjoyMCIscmV2aXNpb249MzBdXWx6NACKBQAAAToAAPMhe1swXT17Ym1wPXB4dQBD
@@ -771,14 +771,14 @@ qgZyDgcO9wYeB8IEQT4HLhfDAlEHDidOF4IGEidGAyQeByQFKR4HFgAQNxkEAg4ABxYAPwdOBxYA
 AAEsAFA_By4nDssCAlIAYfcEHgcOZwcAP473BNMCHgAMDB-wMQD-------------------------
 -----------------------------------1UG09OH19
 :: map/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-29 23:55:23"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 00:05:02"]]
 :: map/0.map
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yMCAwMzoxODo0MiIscmV2aXNpb249Ml1dbHo0AEwAAABQAAAA8Rx7e2JtcD1weHUATIAgIAD-
 AAD---8DLGhpZGRlbj1mYWxzZSxwYW5feD0wCADSeT0wLHRpbGVfaD0xNgoAEHcKAIB6b29tPTF9
 fQ==
 :: sfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-29 23:55:23"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 00:05:02"]]
 :: sfx/0.sfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTA3LTMxIDA4OjMwOjI4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yMCAyMzowMTowMyIscmV2aXNpb249MV1dbHo0ALYAAAAICgAA-zBweHUAAygAAAQABA9AEAIO
