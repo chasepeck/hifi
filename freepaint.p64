@@ -67,7 +67,7 @@ function checkerboard_begin()
 	poke(0x550b,0x3f)
 end
 :: gui.lua
---[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-30 02:31:18",revision=405]]
+--[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-30 02:53:33",revision=411]]
 function init_gui()
 	local _gui = create_gui()
 	
@@ -541,9 +541,9 @@ function gui_projects(_gui)
 				--local iii = ii*16^5+ii*16^4+ii*16^3+ii*16^2+ii*16+ii
 				pset(240+230*sin(i/100+t()/1.01)+rnd(w)-w/2,135+125*cos(i/100+t())+rnd(w/2),c)
 			end
-			local title = "PAGEPAINT"
+			local title = "eSOUL"
 			for i=1,#title do
-				print(title[i], 240-print(self.title,0,-100)*3+(i-1)*16,100+sin(t()+i/3.14)*3, 7)
+				print(title[i], 240-print(self.title,0,-100)*1.5+(i-1)*16,100+sin(t()+i/3.14)*3, 7)
 			end
 		end
 	}
@@ -853,9 +853,9 @@ function load_project(i)
 	load_page(1)
 end
 :: .info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:31:18",runtime=27,workspaces={{location="main.lua#9",workspace_index=1},{location="graphics.lua#59",workspace_index=1},{location="objects.lua#38",workspace_index=1},{location="gui.lua#117",workspace_index=1},{location="pages.lua#29",workspace_index=1},{location="gfx/0.gfx#16",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:53:34",runtime=27,workspaces={{location="main.lua#9",workspace_index=1},{location="graphics.lua#59",workspace_index=1},{location="objects.lua#38",workspace_index=1},{location="gui.lua#476",workspace_index=1},{location="pages.lua#29",workspace_index=1},{location="gfx/0.gfx#16",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
 :: gfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:31:18"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:53:34"]]
 :: gfx/0.gfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 MS0zMCAwMjowNToxNSIscmV2aXNpb249MzFdXWx6NADOBQAAVjoAAPMhe1swXT17Ym1wPXB4dQBD
@@ -886,18 +886,24 @@ AAEsAFA_By4nDssCAlIAYfcEHgcOZwcAP473BNMCHvACEBAE_AHQGAC4ABgACBBYEAgIADAgOCAI
 APUCGCAYIBgAGAAoUCgAGAA4MDgGAAISAAQgAAQwAARAAG_4ABjQ_AGGABwv8PAxAP----------
 -------------------------------------------------8RQbT04fX0=
 :: map/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:31:18"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:53:34"]]
 :: map/0.map
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yMCAwMzoxODo0MiIscmV2aXNpb249Ml1dbHo0AEwAAABQAAAA8Rx7e2JtcD1weHUATIAgIAD-
 AAD---8DLGhpZGRlbj1mYWxzZSxwYW5feD0wCADSeT0wLHRpbGVfaD0xNgoAEHcKAIB6b29tPTF9
 fQ==
 :: sfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:31:18"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:53:34"]]
 :: sfx/0.sfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTA3LTMxIDA4OjMwOjI4Iixtb2RpZmllZD0iMjAyNi0x
-MS0yMCAyMzowMTowMyIscmV2aXNpb249MV1dbHo0ALYAAAAICgAA-zBweHUAAygAAAQABA9AEAIO
-AAGgASACoA4ADxAADfDKAQIDQA8PkAQFBgdADJAICQoLQAyQDwwPDQ8ODEAM8P8BAOv4H6oBEAYP
-MBABIAEgAfDoDygP-w8U8AQPQA8oDy4PKvCtD-gKD-8PgA-3Dw0B8AktAPACAAIQAg4QASAPISAB
-MA9A8MM9AC3wxjEAHw4wAP------jR--AQCsz8gPQAAPEED--7Dw-wEA-_pQ-----yk=
+MS0zMCAwMjo0OTo1OSIscmV2aXNpb249M11dbHo0ANsBAABtCwAA-zFweHUAAygAAAQABA9AEAIO
+AAGgASACoA4ADxAADfDKAQIDMAMPD5AEBQYHQAyQCAkKC0AMkA8MDw0PDgxADPD-AQDr8gOqARAG
+DzAQASABIAHwAAIQBg4MAPUdMA9eoAkgDiAPVfCvDygADxTwBA9ADygPLg8q8K0P_AoP-w_AD-cP
+DQHwCQE1AGDwAA8SEAINAP8EDyEP5BABD4AgD0Dwww8RAAbwxTUABxQCNAAAdwDfdvDCAw8SAA8c
+8MMBADQAFABkAF8oD--wxjAA------8-H-8BAKzyAsgPQAAPEA8gQA--DxwP-w8RCABwAA0PHA0P
+EQYAMAANBAoAMgQNAAQAT-0RAQ0CAApv-REPIA0FAgAJQf0R8HB4APEjQA4NDzcPKQ80DzUPNw0P
+NQ0PPA8vDzkPNw80DQ81LQctDg0PGA8kDg8lDxj9EQANQA0EAMEtAC0ADUL9EQUNRQ0EAGYtBS0F
+DUVXAPACDzQdDxgEDQ8fDQ85HQ8fDx3EAFA4DQ8UDWcAwxMNDzT9FwAdEg0CDQYABAQAUP0XBR0V
+owACBgAFsQAVF1oA8QM3bQ88bQgtDzstDzf9FwBtAG2PAGH9FwVtBW2JAE-9F-D-AQD-5lD-----
+TQ==
 :: [eoc]
