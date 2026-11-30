@@ -67,7 +67,7 @@ function checkerboard_begin()
 	poke(0x550b,0x3f)
 end
 :: gui.lua
---[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-30 00:04:19",revision=296]]
+--[[pod_format="raw",created="2026-11-20 23:46:13",modified="2026-11-30 02:18:43",revision=402]]
 function init_gui()
 	local _gui = create_gui()
 	
@@ -127,6 +127,27 @@ function init_gui()
 		end,
 		hover = function(self, msg)
 			tooltip = "Set background color."
+		end
+	}
+	
+	-- Save and exit
+	sb:attach{
+		x = 59,
+		y = 2,
+		width = 16,
+		height = 16,
+		cursor = "pointer",
+		draw = function(self, msg)
+			spr(16,0,0)
+		end,
+		click = function(self, msg)
+			gui_popup_enter_text(_gui, "NAME YOUR PROJECT", function(text)
+				save_project(text)
+				_init2()
+			end)
+		end,
+		hover = function(self, msg)
+			tooltip = "Save and close project."
 		end
 	}
 	
@@ -505,14 +526,75 @@ function gui_popup_enter_text(_gui, title, action)
 		end
 	}
 end
+
+function gui_projects(_gui)
+	local _yay = _gui:attach{
+		x = 0,
+		y = 0,
+		width = 480,
+		height = 270,
+		draw = function(self)
+			rectfill(0, 0, 480, 270, 0)
+			for i=0,628*2 do
+				local c = flr(i/628*32)
+				local w = 20
+				--local iii = ii*16^5+ii*16^4+ii*16^3+ii*16^2+ii*16+ii
+				pset(240+230*sin(i/100+t()/1.01)+rnd(w)-w/2,135+125*cos(i/100+t())+rnd(w/2),c)
+			end
+			local title = "PAGEPAINT"
+			for i=1,#title do
+				print(title[i], 240-print(self.title,0,-100)*3+(i-1)*16,100+sin(t()+i/3.14)*3, 7)
+			end
+		end
+	}
+	_yay:attach_button{
+		x = 240-35,
+		y = 150,
+		width = 70,
+		label = "New Project",
+		tap = function(self)
+			_yay:detach()
+		end
+	}
+	if #projects > 0 then
+		_yay:attach_button{
+			x = 240-35,
+			y = 170,
+			width = 70,
+			label = "Open Project",
+			tap = function(self)
+				local ps = _gui:attach_pulldown{
+					x = self.x,
+					y = self.y,
+					width = 70,
+				}
+				for i=1,#projects do
+					ps:attach_pulldown_item{
+						label = projects[i].name,
+						action = function()
+							load_project(i)
+							_yay:detach()
+						end
+					}
+				end
+			end
+		}
+	end
+end
 :: main.lua
---[[pod_format="raw",created="2026-11-20 03:28:54",modified="2026-11-30 00:04:36",revision=307]]
+--[[pod_format="raw",created="2026-11-20 03:28:54",modified="2026-11-30 02:17:54",revision=313]]
 include "graphics.lua"
 include "objects.lua"
 include "gui.lua"
 include "pages.lua"
 
 function _init()
+	-- Projects state
+	projects = {}
+	_init2()
+end
+
+function _init2()
 	-- Objects table
 	objects = {}
 	
@@ -553,6 +635,7 @@ function _init()
 	
 	-- GUI state
 	gui, sidebar, context = init_gui()
+	gui_projects(gui)
 	popup = false
 	bg_select = false
 	tooltip = nil
@@ -669,7 +752,7 @@ function reset_input_state()
 	prev_mb = 0
 end
 :: objects.lua
---[[pod_format="raw",created="2026-11-20 04:10:46",modified="2026-11-30 00:05:02",revision=80]]
+--[[pod_format="raw",created="2026-11-20 04:10:46",modified="2026-11-30 00:06:21",revision=81]]
 function new_object(x, y, width, height, canvas)
 	local obj = {
 		x = x,
@@ -710,7 +793,7 @@ function draw_all_objects()
 	end
 end
 :: pages.lua
---[[pod_format="raw",created="2026-11-23 21:05:09",modified="2026-11-25 18:02:49",revision=14]]
+--[[pod_format="raw",created="2026-11-23 21:05:09",modified="2026-11-30 02:20:06",revision=22]]
 function save_page(i, label)
 	pages[i] = {
 		label = label,
@@ -738,13 +821,25 @@ function new_page(label)
 	})
 	load_page(#pages)
 end
+
+function save_project(label)
+	add(projects, {
+		name = label,
+		data = pod(pages)
+	})
+end
+
+function load_project(i)
+	pages = unpod(projects[i].data)
+	load_page(1)
+end
 :: .info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 00:05:02",runtime=27,workspaces={{location="main.lua#131",workspace_index=1},{location="graphics.lua#59",workspace_index=1},{location="objects.lua#35",workspace_index=1},{location="gui.lua#344",workspace_index=1},{location="pages.lua#10",workspace_index=1},{location="gfx/0.gfx#2",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:21:55",runtime=27,workspaces={{location="main.lua#9",workspace_index=1},{location="graphics.lua#59",workspace_index=1},{location="objects.lua#38",workspace_index=1},{location="gui.lua#507",workspace_index=1},{location="pages.lua#29",workspace_index=1},{location="gfx/0.gfx#16",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
 :: gfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 00:05:02"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:21:55"]]
 :: gfx/0.gfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
-MS0yNSAxODozNjoyMCIscmV2aXNpb249MzBdXWx6NACKBQAAAToAAPMhe1swXT17Ym1wPXB4dQBD
+MS0zMCAwMjowNToxNSIscmV2aXNpb249MzFdXWx6NADOBQAAVjoAAPMhe1swXT17Ym1wPXB4dQBD
 IBAQBPBWBxAHwBfQF8AHEAfwVixmbGFncz0wLHBhbl94CADHeT0wLHpvb209OH0sPgD0AyAQBP8h
 Fw8P_QIGBQYvHl8hHwsANE8hLwsAYj8hPw--GQwANS8hTwwARB8hBU8kADUPIRUMAB8lFgACCC4A
 CEYACF4AB3UAB4sAJW8hoQAP3AAe8AowPx5nBg8WBg4fD_8hPx5WBwYOBg4vD98hGACkDgYOPw-P
@@ -768,17 +863,18 @@ ABEPBAAZLygAGw8YAAQUAAI0ABMfDAAGVAAZDyAAAAwAFx9AAAQ0AAQUAAgEAARcAAIcAABMADU-
 IR8QAAQUAAAkAAHdAC--IUoBIDL4Dh4DADG4XrgEAAURAPAICC4YLggOSB4ILgguCB4IHggOGA4I
 DigSACEOCAoAEhgUACIeGCYAABYACCgAAQgAAgIAEhhOAAEcAAEWAAFSAB-4swIlQAdO9wijBhIe
 qgZyDgcO9wYeB8IEQT4HLhfDAlEHDidOF4IGEidGAyQeByQFKR4HFgAQNxkEAg4ABxYAPwdOBxYA
-AAEsAFA_By4nDssCAlIAYfcEHgcOZwcAP473BNMCHgAMDB-wMQD-------------------------
------------------------------------1UG09OH19
+AAEsAFA_By4nDssCAlIAYfcEHgcOZwcAP473BNMCHvACEBAE_AHQGAC4ABgACBBYEAgIADAgOCAI
+APUCGCAYIBgAGAAoUCgAGAA4MDgGAAISAAQgAAQwAARAAG_4ABjQ_AGGABwv8PAxAP----------
+-------------------------------------------------8RQbT04fX0=
 :: map/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 00:05:02"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:21:55"]]
 :: map/0.map
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yMCAwMzoxODo0MiIscmV2aXNpb249Ml1dbHo0AEwAAABQAAAA8Rx7e2JtcD1weHUATIAgIAD-
 AAD---8DLGhpZGRlbj1mYWxzZSxwYW5feD0wCADSeT0wLHRpbGVfaD0xNgoAEHcKAIB6b29tPTF9
 fQ==
 :: sfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 00:05:02"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-11-30 02:21:55"]]
 :: sfx/0.sfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTA3LTMxIDA4OjMwOjI4Iixtb2RpZmllZD0iMjAyNi0x
 MS0yMCAyMzowMTowMyIscmV2aXNpb249MV1dbHo0ALYAAAAICgAA-zBweHUAAygAAAQABA9AEAIO
